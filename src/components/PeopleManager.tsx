@@ -1,7 +1,17 @@
-import { initialPeople } from '../initialData';
+import { useState } from 'react';
+import { useExpenseContext } from '../context/ExpenseContext';
 
 function PeopleManager() {
-  const people = initialPeople;
+  const { people, addPerson, removePerson } = useExpenseContext();
+  const [newPersonName, setNewPersonName] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPersonName.trim()) {
+      addPerson(newPersonName.trim());
+      setNewPersonName('');
+    }
+  };
 
   return (
     <div className="bg-white rounded-xl p-6 mb-6 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
@@ -9,11 +19,13 @@ function PeopleManager() {
         👥 Manage People
       </h2>
 
-      <form className="flex gap-2 mb-6">
+      <form className="flex gap-2 mb-6" onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Enter person's name"
           className="flex-1 px-3 py-2 border-2 border-gray-200 rounded-md text-base transition-colors focus:outline-none focus:border-indigo-500"
+          value={newPersonName}
+          onChange={(e) => setNewPersonName(e.target.value)}
         />
         <button
           type="submit"
@@ -39,7 +51,10 @@ function PeopleManager() {
                 className="flex justify-between items-center p-2 mb-1 bg-gray-50 rounded transition-colors hover:bg-gray-100"
               >
                 <span className="font-medium text-gray-800">{person}</span>
-                <button className="bg-transparent text-red-500 px-1 py-1 text-sm border border-transparent transition-colors hover:bg-red-100 hover:border-red-300 rounded">
+                <button
+                  onClick={() => removePerson(person)}
+                  className="bg-transparent text-red-500 px-1 py-1 text-sm border border-transparent transition-colors hover:bg-red-100 hover:border-red-300 rounded"
+                >
                   ❌
                 </button>
               </li>
